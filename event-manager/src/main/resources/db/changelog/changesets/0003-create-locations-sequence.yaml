@@ -1,0 +1,10 @@
+databaseChangeLog:
+  - changeSet:
+        id: 0003-create-locations-sequence
+        author: flee1son
+        
+        changes:
+          - createSequence:
+              sequenceName: locations_seq
+              startValue: 1
+              incrementBy: 1
