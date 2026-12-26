@@ -1,4 +1,4 @@
-package dev.sorokin.eventmanager;
+package dev.flee1son.eventmanager;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
