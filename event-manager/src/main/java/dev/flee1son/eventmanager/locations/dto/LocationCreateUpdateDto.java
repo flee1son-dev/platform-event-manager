@@ -4,7 +4,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public record LocationRequestDto (
+public record LocationCreateUpdateDto(
         @NotNull
         @Size(max = 50)
         String name,

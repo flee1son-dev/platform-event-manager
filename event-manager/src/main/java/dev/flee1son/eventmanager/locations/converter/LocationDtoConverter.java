@@ -1,7 +1,8 @@
 package dev.flee1son.eventmanager.locations.converter;
 
-import dev.flee1son.eventmanager.locations.dto.LocationRequestDto;
+import dev.flee1son.eventmanager.locations.dto.LocationCreateUpdateDto;
 import dev.flee1son.eventmanager.locations.dto.LocationResponseDto;
+import dev.flee1son.eventmanager.locations.repository.LocationEntity;
 import dev.flee1son.eventmanager.locations.service.Location;
 import org.springframework.stereotype.Component;
 
@@ -17,7 +18,7 @@ public class LocationDtoConverter {
         );
     }
 
-    public Location toDomain(LocationRequestDto dto){
+    public Location toDomain(LocationCreateUpdateDto dto){
         return new Location(
                 null,
                 dto.name(),
@@ -36,4 +37,14 @@ public class LocationDtoConverter {
                 domain.description()
         );
     }
+
+    public LocationResponseDto toDto(LocationEntity entity){
+        return new LocationResponseDto(
+                entity.getId(),
+                entity.getName(),
+                entity.getAddress(),
+                entity.getCapacity(),
+                entity.getDescription()
+        );
+        }
 }

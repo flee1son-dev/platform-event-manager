@@ -1,6 +1,9 @@
 package dev.flee1son.eventmanager.locations.service;
 
+import dev.flee1son.eventmanager.locations.converter.LocationDtoConverter;
 import dev.flee1son.eventmanager.locations.converter.LocationEntityConverter;
+import dev.flee1son.eventmanager.locations.dto.LocationCreateUpdateDto;
+import dev.flee1son.eventmanager.locations.dto.LocationResponseDto;
 import dev.flee1son.eventmanager.locations.repository.LocationEntity;
 import dev.flee1son.eventmanager.locations.repository.LocationRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -15,27 +18,31 @@ import java.util.List;
 @Transactional
 public class LocationService {
     private final LocationEntityConverter entityConverter;
+    private final LocationDtoConverter dtoConverter;
     private final LocationRepository locationRepository;
 
-    public LocationService(LocationEntityConverter entityConverter, LocationRepository locationRepository) {
+    public LocationService(LocationEntityConverter entityConverter, LocationDtoConverter dtoConverter, LocationRepository locationRepository) {
         this.entityConverter = entityConverter;
+        this.dtoConverter = dtoConverter;
         this.locationRepository = locationRepository;
     }
 
     @Transactional(readOnly = true)
-    public List<Location> searchAllLocations() {
+    public List<LocationResponseDto> searchAllLocations() {
         List<LocationEntity> locationEntities = locationRepository.findAll();
         return locationEntities
                 .stream()
                 .map(entityConverter::toDomain)
+                .map(dtoConverter::toDto)
                 .toList();
     }
 
-    public Location createLocation(Location request) {
-        var locationToSave = entityConverter.toEntity(request);
+    public LocationResponseDto createLocation(LocationCreateUpdateDto request) {
+        var location = dtoConverter.toDomain(request);
+        var locationToSave = entityConverter.toEntity(location);
         var savedLocation = locationRepository.save(locationToSave);
 
-        return entityConverter.toDomain(savedLocation);
+        return dtoConverter.toDto(savedLocation);
     }
 
     public void deleteLocation(Long id) {
@@ -48,15 +55,15 @@ public class LocationService {
     }
 
     @Transactional(readOnly = true)
-    public Location getLocationById(Long id) {
-        return entityConverter.toDomain(
+    public LocationResponseDto getLocationById(Long id) {
+        return dtoConverter.toDto(
                 locationRepository.findById(id).orElseThrow(
                         () -> new EntityNotFoundException("Location not found")
                 )
         );
     }
 
-    public Location updateLocation(Long id, Location request) {
+    public LocationResponseDto updateLocation(Long id, LocationCreateUpdateDto request) {
         if(!locationRepository.existsById(id)){
             throw new EntityNotFoundException("Location not found");
         }
@@ -68,7 +75,7 @@ public class LocationService {
                 request.description()
         );
 
-        return entityConverter.toDomain(
+        return dtoConverter.toDto(
                 locationRepository.findById(id).orElseThrow()
         );
     }

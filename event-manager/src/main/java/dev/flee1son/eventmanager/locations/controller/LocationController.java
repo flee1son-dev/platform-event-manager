@@ -1,7 +1,7 @@
 package dev.flee1son.eventmanager.locations.controller;
 
 import dev.flee1son.eventmanager.locations.converter.LocationDtoConverter;
-import dev.flee1son.eventmanager.locations.dto.LocationRequestDto;
+import dev.flee1son.eventmanager.locations.dto.LocationCreateUpdateDto;
 import dev.flee1son.eventmanager.locations.dto.LocationResponseDto;
 import dev.flee1son.eventmanager.locations.service.LocationService;
 import jakarta.validation.Valid;
@@ -30,25 +30,20 @@ public class LocationController {
     public ResponseEntity<List<LocationResponseDto>> searchAllLocations(){
         log.info("Get request for all locations");
 
-        var response = locationService.searchAllLocations()
-                .stream()
-                .map(dtoConverter::toDto)
-                .toList();
+        var response = locationService.searchAllLocations();
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
 
     @PostMapping
     public ResponseEntity<LocationResponseDto> createLocation(
-            @Valid @RequestBody LocationRequestDto request
+            @Valid @RequestBody LocationCreateUpdateDto request
     ){
         log.info("Get request for create location: request = {}", request);
 
-        var location = locationService.createLocation(dtoConverter.toDomain(request));
+        var location = locationService.createLocation(request);
 
-        var response = dtoConverter.toDto(location);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(location);
     }
 
     @DeleteMapping("{id}")
@@ -68,7 +63,7 @@ public class LocationController {
     ){
         log.info("Get request for get location: id={}", id);
 
-        var response = dtoConverter.toDto(locationService.getLocationById(id));
+        var response = locationService.getLocationById(id);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
@@ -76,16 +71,11 @@ public class LocationController {
     @PutMapping("{id}")
     public ResponseEntity<LocationResponseDto> updateLocation(
             @PathVariable("id") Long id,
-            @Valid @RequestBody LocationRequestDto request
+            @Valid @RequestBody LocationCreateUpdateDto request
     ){
         log.info("Get request for update location: id={}, request={}", id, request);
 
-        var response = dtoConverter.toDto(
-                locationService.updateLocation(
-                        id,
-                        dtoConverter.toDomain(request)
-                )
-        );
+        var response = locationService.updateLocation(id, request);
 
         return ResponseEntity.status(HttpStatus.OK).body(response);
     }
